@@ -119,3 +119,7 @@ WesStudy v5.4.4
 - Fixed Studienfortschritt grouping: 8. Semester is now rendered as its own semester card.
 - Modules assigned to plan semester 8 no longer disappear.
 - Updated both index.html and app.js so both code paths support semester 8.
+
+## v5.8.3 — Übertroffene Tage
+- Adds surplus days and net study balance below Open Days. Includes past unplanned days with study time; excludes today until it ends. Existing deficits remain unchanged.
+- Updates service worker cache version.

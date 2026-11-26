@@ -795,6 +795,11 @@ body{background:linear-gradient(180deg,#f7f5f0 0%,#f2f1ec 100%);color:var(--text
   .open-days-summary{align-items:flex-start;flex-direction:column}
 }
 
+
+.study-balance{margin-top:16px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
+.study-balance>div{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.study-balance .positive{color:#16825d}.study-balance .negative{color:#c44c56}
+#surplusStudyDays .past-days-list{margin-top:10px}
 </style>
 </head>
 <body>
@@ -881,6 +886,12 @@ body{background:linear-gradient(180deg,#f7f5f0 0%,#f2f1ec 100%);color:var(--text
           </div>
         </div>
         <div id="openStudyDays"></div>
+      </div>
+
+      <div class="card" id="surplusDaysCard" style="margin-bottom:16px">
+        <div class="section-head"><div><h2>Übertroffene Tage</h2><div class="muted">Alle vergangenen Tage mit zusätzlicher Lernzeit.</div></div></div>
+        <div id="surplusStudyDays"></div>
+        <div id="studyBalance" class="study-balance"></div>
       </div>
 
       <div class="card" id="studyTargetCard" style="margin-bottom:16px">
@@ -2861,6 +2872,19 @@ function renderDailyStudyTracking(){
   }
 
   const totalBacklog=allOpenDays.reduce((sum,d)=>sum+Math.max(0,plannedStudyMinsForDate(d)-sessionsOn(d)),0);
+  const surplusDays=[...dates].filter(d=>d<today&&sessionsOn(d)>plannedStudyMinsForDate(d)).sort().reverse();
+  const totalSurplus=surplusDays.reduce((sum,d)=>sum+sessionsOn(d)-plannedStudyMinsForDate(d),0);
+  $('#surplusStudyDays').innerHTML=surplusDays.length?`<div class="past-days-list">${surplusDays.map(d=>{
+    const pl=plannedStudyMinsForDate(d),dn=sessionsOn(d),extra=dn-pl;
+    return `<div class="past-day-row" data-surplus-day="${d}">
+      <div class="session-icon past-day-icon good">${statusSymbol('good')}</div>
+      <div class="past-day-main"><div class="past-day-head"><div class="past-day-date">${fmtDate(d)}</div></div>
+      <div class="past-day-sub">Geplant ${minsText(pl)} · Erledigt ${minsText(dn)}</div>
+      ${pl?`<div class="past-day-progress good"><span style="width:100%"></span></div><div class="past-day-progress-meta good"><span class="done">${minsText(dn)} / ${minsText(pl)}</span><span>Fortschritt ${Math.round(dn/pl*100)}%</span></div>`:''}
+      <div class="past-day-status good">${statusSymbol('good')}<span>+${minsText(extra)} zusätzlich</span></div></div></div>`;
+  }).join('')}</div>`:'<div class="muted">Keine zusätzlichen Lernstunden an vergangenen Tagen.</div>';
+  const balance=totalSurplus-totalBacklog;
+  $('#studyBalance').innerHTML=`<div><strong>Gesamtrückstand</strong><b class="negative">${totalBacklog?'−':''}${minsText(totalBacklog)} Std.</b></div><div><strong>Gesamtüberschuss</strong><b class="positive">${totalSurplus?'+':''}${minsText(totalSurplus)} Std.</b></div><div><strong>Lernsaldo</strong><b class="${balance<0?'negative':'positive'}">${balance<0?'−':balance>0?'+':''}${minsText(Math.abs(balance))} Std.</b></div>`;
   const backlogEl=$('#pastStudyBacklog');
   backlogEl.textContent=totalBacklog?`Gesamtrückstand aus allen offenen vergangenen Tagen: ${minsText(totalBacklog)}`:'Kein Rückstand aus vergangenen Tagen';
   backlogEl.className=totalBacklog?'bad':'good';
@@ -2869,6 +2893,7 @@ $('#markTodayDone').onclick=()=>openDailyStudyEntry(todayISO(),true);
 $('#enterTodayHours').onclick=()=>openDailyStudyEntry(todayISO(),false);
 $('#pastStudyDays').addEventListener('click',e=>{const row=e.target.closest('[data-past-day]');if(row)openDailyStudyEntry(row.dataset.pastDay,false)});
 $('#openStudyDays').addEventListener('click',e=>{const row=e.target.closest('[data-open-day]');if(row)openDailyStudyEntry(row.dataset.openDay,false)});
+$('#surplusStudyDays').addEventListener('click',e=>{const row=e.target.closest('[data-surplus-day]');if(row)openDailyStudyEntry(row.dataset.surplusDay,false)});
 $('#dailyStudyForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();const minutes=Number($('#dailyStudyHours').value||0)*60+Number($('#dailyStudyMinutes').value||0),subjectId=$('#dailyStudySubject').value,date=$('#dailyStudyDate').value,studyType=$('#dailyStudyType').value;if(!subjectId||minutes<=0)return toast('Wähle ein Fach und gib eine Lernzeit ein.');if(studyType==='makeup'&&makeupRequiredForSubject(subjectId)<=0)return toast('Für dieses Fach ist kein Nachholbedarf eingetragen.');state.sessions.push({id:uid(),subjectId,date,minutes:Math.round(minutes),studyType,createdAt:new Date().toISOString(),source:'manual-daily'});save();$('#dailyStudyDialog').close();toast(studyType==='makeup'?'Nachholzeit wurde gespeichert':'Lernzeit wurde gespeichert')});
 function setupTimer(){if(timer.running)return;const subj=$('#timerSubject').value;if(!subj)return toast('Füge zuerst ein Fach hinzu und wähle es aus.');const preset=$('#timerPreset').value;timer.open=preset==='open';timer.focusSec=Math.max(60,Number($('#focusMinutes').value||25)*60);timer.breakSec=Math.max(0,Number($('#breakMinutes').value||5)*60);timer.totalRounds=Math.max(1,Number($('#roundCount').value||1));timer.round=1;timer.mode='focus';timer.remaining=timer.open?0:timer.focusSec;timer.accumulatedFocus=0;timer.startedAt=Date.now();timer.running=true;timer.paused=false;lockTimerSettings(true);$('#timerStart').textContent='Läuft';$('#timerStart').disabled=true;$('#timerPause').disabled=false;$('#timerStop').disabled=false;tick();timer.interval=setInterval(tick,1000);renderRounds()}
 function tick(){if(!timer.running||timer.paused)return;if(timer.open){const elapsed=Math.floor((Date.now()-timer.startedAt)/1000);timer.remaining=elapsed;$('#timerDisplay').textContent=formatSec(elapsed);$('#timerProgress').style.width='100%';return}timer.remaining--;if(timer.mode==='focus')timer.accumulatedFocus++;if(timer.remaining<=0)advanceTimer();renderTimerDisplay()}
