@@ -1,7 +1,7 @@
 {
   "name": "WesStudy",
   "short_name": "WesStudy",
-  "start_url": "./?v=3.8",
+  "start_url": "./?v=6.0.0",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b1020",

@@ -11,7 +11,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <title>WesStudy v5.4.6</title>
-  <meta name="wesstudy-version" content="5.4.8" />
+  <meta name="wesstudy-version" content="6.0.0" />
   <style>
     :root{
       --bg:#f4f5fb;--panel:#fff;--panel2:#f8f8fd;--text:#191a25;--muted:#74778b;
@@ -796,6 +796,9 @@ body{background:linear-gradient(180deg,#f7f5f0 0%,#f2f1ec 100%);color:var(--text
 }
 
 
+.ws6-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.ws6-semester-select{display:flex;align-items:center;gap:8px;flex:1;min-width:0}.ws6-semester-select label{font-size:.76rem;color:var(--muted);white-space:nowrap}.ws6-semester-select select{flex:1;min-width:0;max-width:380px;padding:7px 10px;border-radius:10px;font-weight:650;font-size:.88rem}.ws6-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}.ws6-sync{font-size:.75rem;color:var(--muted);max-width:150px;overflow-wrap:anywhere}.ws6-actions .icon-btn{width:36px;height:36px;min-width:36px}.ws6-actions button:disabled{opacity:.35;cursor:default}.ws6-banner{padding:10px 14px;border:1px solid var(--line);border-radius:12px;margin:0 0 14px;background:var(--panel);color:var(--text);font-size:.85rem}.ws6-banner button{margin-left:8px}.ws6-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.ws6-stat-grid strong{font-size:1.2rem;display:block;font-variant-numeric:tabular-nums}.ws6-stat-grid small{font-size:.72rem;color:var(--muted)}.ws6-sem-card{padding:13px;border:1px solid var(--line);border-radius:14px}.ws6-sem-card .section-head{margin-bottom:5px}.ws6-sem-card .muted{font-size:.78rem}.ws6-sem-card button{flex-shrink:0}.ws6-recovery-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.ws6-recovery-row .timer-controls{margin:0}.ws6-recovery-row .muted{font-size:.75rem}
+@media(max-width:600px){.ws6-toolbar{padding:8px;gap:8px}.ws6-semester-select{flex-basis:100%}.ws6-actions{margin-left:auto}.ws6-semester-select label{font-size:.72rem}.ws6-semester-select select{max-width:none}.ws6-stat-grid{gap:7px}.ws6-stat-grid strong{font-size:1.05rem}}
 .study-balance{margin-top:16px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
 .study-balance>div{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .study-balance .positive{color:#16825d}.study-balance .negative{color:#c44c56}
@@ -809,6 +812,11 @@ body{background:linear-gradient(180deg,#f7f5f0 0%,#f2f1ec 100%);color:var(--text
     <div class="brand"><div class="logo">WS</div><div><h1>WesStudy</h1><p>Dein flexibler und motivierender Lernplan</p></div></div>
     <div class="actions"><button class="icon-btn" id="themeBtn" title="Darstellung" aria-label="Darstellung wechseln"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="icon-btn" id="settingsBtn" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></div>
   </header>
+  <div class="ws6-toolbar" aria-label="Lernsemester und Datensicherung">
+    <div class="ws6-semester-select"><label for="activeLearningSemester">Lernsemester</label><select id="activeLearningSemester"></select><button class="mini-btn" type="button" id="manageLearningSemesters" aria-label="Semester verwalten">Verwalten</button></div>
+    <div class="ws6-actions"><span id="syncLiveStatus" class="ws6-sync" role="status">Lokal</span><button class="icon-btn" id="undoChangeBtn" title="Rückgängig" aria-label="Rückgängig" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="icon-btn" id="redoChangeBtn" title="Wiederholen" aria-label="Wiederholen" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </div>
+  <div class="ws6-banner hidden" id="dataSafetyBanner" role="alert"></div>
 
   <main>
     <section class="page active" data-page="home">
@@ -933,6 +941,7 @@ body{background:linear-gradient(180deg,#f7f5f0 0%,#f2f1ec 100%);color:var(--text
         <div class="metrics" id="subjectsMakeupMetrics"></div><div id="subjectsMakeupList" class="holiday-day-list" style="margin-top:12px"></div>
       </div>
       <div id="subjectsList" class="subject-list"></div>
+      <div id="archivedSubjectsCard" class="card hidden" style="margin-top:16px"><div class="section-head"><div><h2>Archivierte Fächer</h2><div class="muted">Lernzeiten und Nachholbedarf bleiben erhalten. Nicht Teil des aktiven Fachziels.</div></div></div><div id="archivedSubjectsList" class="subject-list"></div></div>
     </section>
 
     <section class="page" data-page="holiday">
@@ -1023,6 +1032,7 @@ body{background:linear-gradient(180deg,#f7f5f0 0%,#f2f1ec 100%);color:var(--text
     <section class="page" data-page="history">
       <div class="section-head"><div><h2>Lernverlauf</h2><div class="muted">Überprüfe, bearbeite oder lösche gespeicherte Sessions.</div></div><button class="btn primary" data-open="manualSessionDialog">+ Manuell hinzufügen</button></div>
       <div class="grid cols-4" style="margin-bottom:16px"><div class="card"><div class="eyebrow">Heute</div><div class="big-number" id="histToday">0:00</div></div><div class="card"><div class="eyebrow">Diese Woche</div><div class="big-number" id="histWeek">0:00</div></div><div class="card"><div class="eyebrow">Dieser Monat</div><div class="big-number" id="histMonth">0:00</div></div><div class="card"><div class="eyebrow">Gesamte Zeit</div><div class="big-number" id="histAll">0:00</div></div></div>
+      <div class="card" style="margin-bottom:16px" id="semesterStatsCard"><div class="section-head"><h2>Semesterstatistik</h2><button class="btn soft" type="button" id="openSemesterComparison">Vergleich</button></div><div id="semesterStatsCurrent"></div></div>
       <div class="card"><div id="historyList"></div></div>
     </section>
   </main>
@@ -1129,37 +1139,71 @@ body{background:linear-gradient(180deg,#f7f5f0 0%,#f2f1ec 100%);color:var(--text
 <dialog id="dayPlanDialog"><form method="dialog" class="modal" id="dayPlanForm"><div class="modal-head"><h3 id="dayPlanDialogTitle">Aktivität hinzufügen</h3><button class="close" value="cancel">✕</button></div><input type="hidden" id="dayPlanItemId"><div class="form-grid"><div class="field"><label>Kategorie</label><select id="dayPlanType"><option value="study">Lernen</option><option value="makeup">Nachholen</option><option value="uni">Uni</option><option value="work">Arbeit / VMT / Bib</option><option value="gym">Gym</option><option value="reading">Lesen / Kultur</option><option value="break">Pause</option><option value="other">Termin / Sonstiges</option></select></div><div class="field"><label>Datum</label><input id="dayPlanItemDate" type="date" required></div><div class="field full"><label>Bezeichnung</label><input id="dayPlanTitle" placeholder="z. B. HM3 lernen" required></div><div class="field"><label>Von</label><input id="dayPlanStart" type="time" required></div><div class="field"><label>Bis</label><input id="dayPlanEnd" type="time" required></div><div class="field"><label>Wiederholen</label><select id="dayPlanRepeat"><option value="none">Nicht wiederholen</option><option value="daily">Täglich</option><option value="weekdays">Mo–Fr</option><option value="weekly">Wöchentlich</option><option value="biweekly">Alle 2 Wochen</option></select></div><div class="field"><label>Wiederholen bis</label><input id="dayPlanRepeatUntil" type="date"></div></div><p class="muted" style="margin-top:12px">Lernblöcke planen nur die Uhrzeit. Das Lernziel änderst du separat über „Lernziel“ oder die Semesterplanung.</p><div class="timer-controls"><button class="btn primary" value="default">Speichern</button><button class="btn soft" value="cancel">Abbrechen</button><button type="button" class="btn danger hidden" id="deleteDayPlanItem">Löschen</button></div></form></dialog>
 
 <dialog id="settingsDialog"><form method="dialog" class="modal"><div class="modal-head"><h3>Einstellungen und Daten</h3><button class="close" value="cancel">✕</button></div>
-<div class="cloud-card"><div class="cloud-head"><div><strong>Konto & Cloud-Sync</strong><div class="muted" id="cloudStatus">Firebase wird geprüft…</div></div><span class="status warn" id="cloudBadge">Lokal</span></div><div id="cloudSignedOut"><div class="timer-controls" style="margin:12px 0 0"><button type="button" class="btn primary" id="cloudGoogleBtn">Mit Google anmelden</button></div><p class="muted" style="margin:10px 0 0">Deine Lernpläne und Sitzungen werden nach der Anmeldung automatisch mit deinem Google-Konto synchronisiert.</p></div><div id="cloudSignedIn" class="hidden"><div class="metrics" style="margin-top:12px"><span class="pill" id="cloudUserLabel">—</span><span class="pill" id="cloudSyncLabel">Noch nicht synchronisiert</span></div><div id="cloudDataSummary" class="muted" style="margin-top:10px;font-weight:700">Cloud-Inhalt wird geprüft…</div><div class="timer-controls" style="margin:12px 0 0"><button type="button" class="btn soft" id="cloudUploadBtn">Dieses Gerät in Cloud</button><button type="button" class="btn soft" id="cloudDownloadBtn">Cloud auf dieses Gerät</button><button type="button" class="btn danger" id="cloudLogoutBtn">Abmelden</button></div></div><p class="muted" id="cloudSetupHint" style="margin:10px 0 0"></p></div>
-<div class="grid"><button type="button" class="btn soft" id="exportBtn">Backup exportieren</button><label class="btn soft" style="text-align:center">Backup importieren<input id="importInput" type="file" accept="application/json" hidden></label><button type="button" class="btn danger" id="resetBtn">Löschen Alle Daten löschen</button></div><p class="muted">Ohne Anmeldung bleiben die Daten lokal. Mit aktivierter Cloud-Synchronisierung werden Änderungen zusätzlich in deinem Firebase-Konto gespeichert.</p></form></dialog>
+<div class="cloud-card"><div class="cloud-head"><div><strong>Konto & Cloud-Sync</strong><div class="muted" id="cloudStatus">Firebase wird geprüft…</div></div><span class="status warn" id="cloudBadge">Lokal</span></div><div id="cloudSignedOut"><div class="timer-controls" style="margin:12px 0 0"><button type="button" class="btn primary" id="cloudGoogleBtn">Mit Google anmelden</button></div><p class="muted" style="margin:10px 0 0">Deine Lernpläne und Sitzungen werden nach der Anmeldung automatisch mit deinem Google-Konto synchronisiert.</p></div><div id="cloudSignedIn" class="hidden"><div class="metrics" style="margin-top:12px"><span class="pill" id="cloudUserLabel">—</span><span class="pill" id="cloudSyncLabel">Noch nicht synchronisiert</span></div><div id="cloudDataSummary" class="muted" style="margin-top:10px;font-weight:700">Cloud-Inhalt wird geprüft…</div><div class="timer-controls" style="margin:12px 0 0"><button type="button" class="btn soft" id="cloudDownloadBtn">Jetzt synchronisieren</button><button type="button" class="btn soft" id="cloudHistoryBtn">Cloud-Verlauf</button><button type="button" class="btn danger" id="cloudLogoutBtn">Abmelden</button></div></div><p class="muted" id="cloudSetupHint" style="margin:10px 0 0"></p></div>
+<div class="grid"><button type="button" class="btn soft" id="exportBtn">Backup exportieren</button><label class="btn soft" style="text-align:center">Backup importieren<input id="importInput" type="file" accept="application/json" hidden></label><button type="button" class="btn soft" id="localRecoveryBtn">Lokale Sicherungen</button><button type="button" class="btn soft" id="settingsUndoBtn">Rückgängig</button><button type="button" class="btn soft" id="settingsRedoBtn">Wiederholen</button></div><p class="muted">Ohne Anmeldung bleiben die Daten lokal. Mit aktivierter Cloud-Synchronisierung werden Änderungen zusätzlich in deinem Firebase-Konto gespeichert.</p></form></dialog>
 
+<dialog id="learningSemestersDialog"><div class="modal"><div class="modal-head"><h3>Lernsemester</h3><button class="close" type="button" data-ws6-close>✕</button></div><div id="learningSemesterList" class="subject-list"></div><button class="btn primary" type="button" id="newLearningSemesterBtn">+ Neues Semester</button><p class="muted">Ein neues Lernsemester beginnt mit leerem Lernplan. Fächer, Lernzeiten, Ferien und Kalender des bisherigen Semesters bleiben erhalten. Die LP-Planung bleibt semesterübergreifend.</p></div></dialog>
+<dialog id="newLearningSemesterDialog"><form method="dialog" class="modal" id="newLearningSemesterForm"><div class="modal-head"><h3>Neues Lernsemester</h3><button class="close" value="cancel">✕</button></div><div class="field"><label for="newSemesterName">Semestername</label><input id="newSemesterName" required placeholder="z. B. Sommersemester 2027"></div><div class="form-grid"><div class="field"><label for="newSemesterStart">Beginn</label><input id="newSemesterStart" type="date" required></div><div class="field"><label for="newSemesterEnd">Ende</label><input id="newSemesterEnd" type="date" required></div><div class="field"><label for="newSemesterHours">Stunden pro Credit</label><input id="newSemesterHours" type="number" min="1" max="100" step="any" required></div><div class="field"><label for="newSemesterTarget">Lernziel (%)</label><input id="newSemesterTarget" type="number" min="1" max="100" required></div></div><div class="timer-controls"><button class="btn primary" value="default">Semester erstellen</button><button class="btn soft" value="cancel">Abbrechen</button></div></form></dialog>
+<dialog id="recoveryDialog"><div class="modal"><div class="modal-head"><h3 id="recoveryTitle">Sicherungen</h3><button class="close" type="button" data-ws6-close>✕</button></div><p class="muted" id="recoveryDescription"></p><div id="recoveryList" class="subject-list"></div></div></dialog>
+<script src="wesstudy-core.js?v=6.0.0"></script>
 <script src="firebase-config.js"></script>
 <script>
 (()=>{
 'use strict';
-const KEY='wesstudy_v1';
-const defaultState={version:5.09,theme:'light',lang:'de',dashboardMode:'auto',semester:{name:'',start:'',end:'',hoursPerCredit:17,studyTargetPercent:100},subjects:[],sessions:[],holiday:null,dailyPlan:{items:[],templates:[]},nachholen:{entries:[]},timerSettings:{sound:true,vibrate:true,notifications:false,autoNext:true},studyProgress:null,meta:{updatedAt:0}};
+const KEY='wesstudy_v1', C=window.WesStudyCore;
+const defaultState={version:6,theme:'light',lang:'de',dashboardMode:'auto',semester:{name:'',start:'',end:'',hoursPerCredit:17,studyTargetPercent:100},subjects:[],sessions:[],holiday:null,dailyPlan:{items:[],templates:[]},nachholen:{entries:[]},timerSettings:{sound:true,vibrate:true,notifications:false,autoNext:true},studyProgress:null,meta:{updatedAt:0}};
 let state=load(); let timer={running:false,paused:false,mode:'focus',round:1,totalRounds:4,focusSec:1500,breakSec:300,remaining:1500,startedAt:null,accumulatedFocus:0,interval:null,open:false};
 let calDate=new Date(); let holidayDraft={days:{}}; let deferredPrompt=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-function load(){try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');return {...structuredClone(defaultState),...raw,semester:{...defaultState.semester,...(raw.semester||{})},dailyPlan:{...defaultState.dailyPlan,...(raw.dailyPlan||{}),items:Array.isArray(raw.dailyPlan?.items)?raw.dailyPlan.items:[],templates:Array.isArray(raw.dailyPlan?.templates)?raw.dailyPlan.templates:[]},nachholen:{...defaultState.nachholen,...(raw.nachholen||{}),entries:Array.isArray(raw.nachholen?.entries)?raw.nachholen.entries:[]},timerSettings:{...defaultState.timerSettings,...(raw.timerSettings||{})}}}catch{return structuredClone(defaultState)}}
-function persistLocal(syncCloud=true){state.meta={...(state.meta||{}),updatedAt:Date.now()};localStorage.setItem(KEY,JSON.stringify(state));if(syncCloud&&window.WesStudyCloud?.queueSave)window.WesStudyCloud.queueSave(structuredClone(state));}
-function save(){persistLocal(true);renderAll()}
+function load(){try{return C.normalize(JSON.parse(localStorage.getItem(KEY)||'{}'),defaultState)}catch{return C.normalize({},defaultState)}}
+let committed=null, undoStack=[],redoStack=[],historyEpoch=0,historyOwner='local';
+const MAX_UNDO=25;
+function safetyBanner(message,action){const e=$('#dataSafetyBanner');e.textContent=message||'';e.classList.toggle('hidden',!message);if(action){const b=document.createElement('button');b.type='button';b.className='mini-btn';b.textContent='Sicherungen';b.onclick=()=>openLocalRecovery();e.append(b)}}
+function localWrite(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){console.error('Local storage',e);safetyBanner('Lokaler Speicher voll – bitte Backup exportieren. Eine Wiederherstellung wird im Gerätespeicher versucht.',true);C.recovery(state,'Geräte-Backup bei vollem lokalen Speicher',historyScope()).then(()=>safetyBanner('Lokaler Speicher voll. Daten in Lokale Sicherungen gesichert. Bitte JSON exportieren.',true)).catch(()=>safetyBanner('Speicherung fehlgeschlagen! Bitte jetzt Backup exportieren, bevor du die App schließt.'));return false}}
+function syncMetadata(){return C.copy(state.meta?.sync||{})}
+function historyScope(){return state.meta?.sync?.uid||'local'}
+function updateUndoButtons(){for(const id of ['undoChangeBtn','settingsUndoBtn'])if($('#'+id))$('#'+id).disabled=!undoStack.length;for(const id of ['redoChangeBtn','settingsRedoBtn'])if($('#'+id))$('#'+id).disabled=!redoStack.length}
+function storeHistory(){const record={id:'history:'+historyOwner,kind:'history',owner:historyOwner,current:C.signature(state),undo:undoStack.slice(-MAX_UNDO),redo:redoStack.slice(-MAX_UNDO)};C.putRecord(record).catch(e=>console.warn('Undo cache',e));updateUndoButtons()}
+async function initHistory(){const scope=historyScope(),epoch=++historyEpoch;historyOwner=scope;undoStack=[];redoStack=[];updateUndoButtons();const sig=C.signature(state);try{const r=await C.getRecord('history:'+scope);if(epoch===historyEpoch&&sig===C.signature(state)&&r?.current===sig){undoStack=Array.isArray(r.undo)?r.undo:[];redoStack=Array.isArray(r.redo)?r.redo:[];updateUndoButtons()}}catch(e){console.warn(e)}}
+function persistLocal(syncCloud=true,record=true){
+  if(!committed){committed=C.clean(state);if(!syncCloud)return; }
+  const changed=C.content(state)!==C.content(committed);
+  if(!changed)return;
+  historyEpoch++;
+  if(record){undoStack.push(C.clean(committed));if(undoStack.length>MAX_UNDO)undoStack.shift();redoStack=[]}
+  state.meta={...(state.meta||{}),updatedAt:Date.now(),sync:{...(state.meta?.sync||{}),pending:true}};
+  committed=C.clean(state);localWrite();storeHistory();
+  if(syncCloud)window.WesStudyCloud?.queueSave?.();
+}
+function save(){renderAll();persistLocal(true)}
+function normalizeState(data){const result=C.normalize(data,defaultState);if(!result.studyProgress)result.studyProgress={degreeTotal:210,currentSemester:'4',modules:C.copy(seededModules)};return result}
+function replaceCurrent(data,{record=true,saveToCloud=true}={}){
+  const sync=syncMetadata();state=normalizeState(data);state.meta={...state.meta,sync};
+  resetSemesterView();renderAll();persistLocal(saveToCloud,record);
+}
+function undoOrRedo(redo=false){
+  if(timer.running)return toast('Bitte beende zuerst den Timer.');
+  const from=redo?redoStack:undoStack,to=redo?undoStack:redoStack;
+  if(!from.length)return;
+  const target=from.pop();to.push(C.clean(state));if(to.length>MAX_UNDO)to.shift();
+  replaceCurrent(target,{record:false});storeHistory();toast(redo?'Änderung wiederholt':'Änderung rückgängig gemacht');
+}
 function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
 function todayISO(){const d=new Date();return localISO(d)} function localISO(d){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
 function parseDate(s){return s?new Date(s+'T12:00:00'):null} function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
 function minsText(mins){mins=Math.max(0,Math.round(mins));return `${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}`}
 function hoursText(mins,digits=1){return `${(Math.max(0,mins)/60).toFixed(digits)} Std.`}
 function fmtDate(s){if(!s)return '—';return new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',year:'numeric'}).format(parseDate(s))}
-function daysInclusive(a,b){if(!a||!b)return 0;return Math.max(0,Math.floor((parseDate(b)-parseDate(a))/86400000)+1)}
+function daysInclusive(a,b){return C.dateDays(a,b)}
 function overlapDate(date,start,end){return !!date&&!!start&&!!end&&date>=start&&date<=end}
 function subjectRequired(s){return Number(s.credits||0)*Number(state.semester.hoursPerCredit||17)*60}
 function isMakeupSession(x){return x?.studyType==='makeup'}
 function studiedForSubject(id){return state.sessions.filter(x=>x.subjectId===id&&!isMakeupSession(x)).reduce((a,x)=>a+Number(x.minutes||0),0)}
 function totalRequired(){return state.subjects.reduce((a,s)=>a+subjectRequired(s),0)}
-function totalStudied(){return state.sessions.filter(x=>!isMakeupSession(x)).reduce((a,x)=>a+Number(x.minutes||0),0)}
+function totalStudied(){const active=new Set(state.subjects.map(s=>s.id));return state.sessions.filter(x=>!isMakeupSession(x)&&active.has(x.subjectId)).reduce((a,x)=>a+Number(x.minutes||0),0)}
 function totalAllStudied(){return state.sessions.reduce((a,x)=>a+Number(x.minutes||0),0)}
 function totalRemaining(){return Math.max(0,totalRequired()-totalStudied())}
-function makeupEntries(){state.nachholen=state.nachholen||{entries:[]};state.nachholen.entries=Array.isArray(state.nachholen.entries)?state.nachholen.entries:[];const validSubjectIds=new Set((state.subjects||[]).map(s=>s.id));const cleaned=state.nachholen.entries.filter(x=>x&&x.subjectId&&validSubjectIds.has(x.subjectId)&&Number(x.minutes||0)>0);if(cleaned.length!==state.nachholen.entries.length){state.nachholen.entries=cleaned;localStorage.setItem(KEY,JSON.stringify(state));}return state.nachholen.entries}
+function makeupEntries(){const ids=new Set(state.subjects.map(s=>s.id));return (state.nachholen?.entries||[]).filter(x=>x&&ids.has(x.subjectId)&&Number(x.minutes||0)>0)}
 function makeupTotalMins(){return makeupEntries().reduce((a,x)=>a+Number(x.minutes||0),0)}
 function makeupStudyMins(subjectId=null){return state.sessions.filter(x=>isMakeupSession(x)&&(!subjectId||x.subjectId===subjectId)).reduce((a,x)=>a+Number(x.minutes||0),0)}
 function makeupRequiredForSubject(id){return makeupEntries().filter(x=>x.subjectId===id).reduce((a,x)=>a+Number(x.minutes||0),0)}
@@ -1170,7 +1214,7 @@ function makeupDoneMins(){let sum=0;const ids=new Set(makeupEntries().map(x=>x.s
 function makeupOpenMins(){return Math.max(0,makeupTotalMins()-makeupDoneMins())}
 function makeupForSubject(id,openOnly=false){return openOnly?makeupOpenForSubject(id):makeupRequiredForSubject(id)}
 function makeupForSource(date,sourceKey){return makeupEntries().find(x=>x.date===date&&x.sourceKey===sourceKey)}
-function addMakeupEntry({title,date='',minutes,sourceKey=null,subjectId=null,type='missed'}){minutes=Math.max(0,Math.round(Number(minutes||0)));type=type==='semester'?'semester':'missed';if(!title||minutes<=0)return false;if(type==='missed'&&!date)return false;if(sourceKey&&makeupForSource(date,sourceKey))return false;makeupEntries().push({id:uid(),title:String(title).trim(),date:type==='semester'?'':date,minutes,sourceKey,subjectId:subjectId||null,type,done:false,createdAt:new Date().toISOString()});return true}
+function addMakeupEntry({title,date='',minutes,sourceKey=null,subjectId=null,type='missed'}){minutes=Math.max(0,Math.round(Number(minutes||0)));type=type==='semester'?'semester':'missed';if(!title||minutes<=0)return false;if(type==='missed'&&!date)return false;if(sourceKey&&makeupForSource(date,sourceKey))return false;state.nachholen.entries.push({id:uid(),title:String(title).trim(),date:type==='semester'?'':date,minutes,sourceKey,subjectId:subjectId||null,type,done:false,createdAt:new Date().toISOString()});return true}
 function totalRequiredWithMakeup(){return totalRequired()+makeupTotalMins()}
 function studyTargetPercent(){return clamp(Number(state.semester?.studyTargetPercent??100)||100,1,100)}
 function baseStudyTargetMins(){return totalRequired()*(studyTargetPercent()/100)}
@@ -1228,7 +1272,7 @@ function totalPlanPosition(){return totalAllStudied()-totalPlanExpectedToDate()}
 function renderAll(){applyTheme();renderSemester();renderSubjects();renderHome();renderDailyStudyTracking();renderHoliday();renderHistory();renderDailyPlan();populateSubjectSelects()}
 function applyTheme(){document.documentElement.dataset.theme=state.theme;const b=$('#themeBtn');if(b){b.setAttribute('aria-label',state.theme==='dark'?'Helles Design aktivieren':'Dunkles Design aktivieren');b.setAttribute('title',state.theme==='dark'?'Helles Design':'Dunkles Design')}}
 function renderSemester(){const sem=state.semester;$('#hoursPerCreditText').textContent=sem.hoursPerCredit||17;$('#setupNotice').style.display=sem.start&&sem.end?'none':'block'}
-function subjectHTML(s,compact=false){const req=subjectRequired(s),done=studiedForSubject(s.id),rem=Math.max(0,req-done),p=req?clamp(done/req*100,0,100):0,mTotal=makeupForSubject(s.id),mOpen=makeupForSubject(s.id,true),mDone=Math.max(0,mTotal-mOpen);return `<div class="subject"><div class="subject-head"><div class="subject-title"><span class="dot" style="background:${esc(s.color)}"></span><div><strong>${esc(s.name)}</strong><div class="muted" style="font-size:.78rem">${s.credits} CP · ${hoursText(req)}</div></div></div>${compact?'':`<div class="subject-actions"><button class="mini-btn" data-add-makeup-subject="${s.id}" title="Nachholen hinzufügen"></button><button class="mini-btn" data-edit-subject="${s.id}">Bearbeiten</button><button class="mini-btn" data-delete-subject="${s.id}">Löschen</button></div>`}</div><div class="progress" style="margin-top:12px"><i style="width:${p}%"></i></div><div class="metrics"><span class="pill">Erledigt ${hoursText(done)}</span><span class="pill">Verbleibend ${hoursText(rem)}</span><span class="pill">${p.toFixed(0)}%</span>${mTotal?`<span class="pill">Nachholen gesamt ${hoursText(mTotal)}</span><span class="pill">Offen ${hoursText(mOpen)}</span><span class="pill">Nachgeholt ${hoursText(mDone)}</span>`:''}</div></div>`}
+function subjectHTML(s,compact=false){const req=subjectRequired(s),done=studiedForSubject(s.id),rem=Math.max(0,req-done),p=req?clamp(done/req*100,0,100):0,mTotal=makeupForSubject(s.id),mOpen=makeupForSubject(s.id,true),mDone=Math.max(0,mTotal-mOpen);return `<div class="subject"><div class="subject-head"><div class="subject-title"><span class="dot" style="background:${esc(s.color)}"></span><div><strong>${esc(s.name)}</strong><div class="muted" style="font-size:.78rem">${s.credits} CP · ${hoursText(req)}</div></div></div>${compact?'':`<div class="subject-actions"><button class="mini-btn" data-add-makeup-subject="${s.id}" title="Nachholen hinzufügen"></button><button class="mini-btn" data-edit-subject="${s.id}">Bearbeiten</button><button class="mini-btn" data-delete-subject="${s.id}">Archivieren</button></div>`}</div><div class="progress" style="margin-top:12px"><i style="width:${p}%"></i></div><div class="metrics"><span class="pill">Erledigt ${hoursText(done)}</span><span class="pill">Verbleibend ${hoursText(rem)}</span><span class="pill">${p.toFixed(0)}%</span>${mTotal?`<span class="pill">Nachholen gesamt ${hoursText(mTotal)}</span><span class="pill">Offen ${hoursText(mOpen)}</span><span class="pill">Nachgeholt ${hoursText(mDone)}</span>`:''}</div></div>`}
 function renderSubjects(){
  const el=$('#subjectsList');
  const sortedSubjects=state.subjects.slice().sort((a,b)=>{
@@ -1393,8 +1437,8 @@ function statusSymbol(kind='good'){
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 12 3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 function sessionHTML(x,actions=false){
-  const s=state.subjects.find(y=>y.id===x.subjectId),mk=isMakeupSession(x),color=s?.color||'#6d5dfc';
-  return `<div class="session-row">${sessionIconHTML(color,mk?'makeup':subjectIconType(s?.name))}<div class="session-info"><strong>${esc(s?.name||'Gelöschtes Fach')}</strong><div class="session-meta"><span>${fmtDate(x.date)} · ${minsText(x.minutes)}</span><span>${mk?'Nachholzeit':'Normales Lernen'}</span></div></div>${actions?`<div class="session-actions"><button class="mini-btn" data-edit-session="${x.id}">Bearbeiten</button><button class="mini-btn" data-delete-session="${x.id}">Löschen</button></div>`:''}</div>`}
+  const archived=state.archivedSubjects.find(y=>y.subject?.id===x.subjectId),s=state.subjects.find(y=>y.id===x.subjectId)||archived?.subject,mk=isMakeupSession(x),color=s?.color||'#6d5dfc';
+  return `<div class="session-row">${sessionIconHTML(color,mk?'makeup':subjectIconType(s?.name))}<div class="session-info"><strong>${esc(s?.name||'Unbekanntes Fach')}${archived?' · Archiv':''}</strong><div class="session-meta"><span>${fmtDate(x.date)} · ${minsText(x.minutes)}</span><span>${mk?'Nachholzeit':'Normales Lernen'}</span></div></div>${actions?`<div class="session-actions">${archived?'':`<button class="mini-btn" data-edit-session="${x.id}">Bearbeiten</button>`}<button class="mini-btn" data-delete-session="${x.id}">Löschen</button></div>`:''}</div>`}
 function subjectOptionsForStudyType(type,current=''){const list=type==='makeup'?state.subjects.filter(s=>makeupRequiredForSubject(s.id)>0):state.subjects;const html=list.length?list.map(s=>`<option value="${s.id}">${esc(s.name)}${type==='makeup'?` · offen ${minsText(makeupOpenForSubject(s.id))}`:''}</option>`).join(''):`<option value="">${type==='makeup'?'Noch kein Nachholbedarf vorhanden':'Füge zuerst ein Fach hinzu'}</option>`;return {html,list,current:list.some(s=>s.id===current)?current:(list[0]?.id||'')}}
 function updateStudySubjectSelect(typeId,subjectId){const type=document.getElementById(typeId)?.value||'normal',el=document.getElementById(subjectId);if(!el)return;const old=el.value,r=subjectOptionsForStudyType(type,old);el.innerHTML=r.html;el.value=r.current;if(typeId==='manualStudyType'){const h=document.getElementById('manualStudyHint');if(h)h.textContent=type==='makeup'?'Diese Session reduziert den offenen Nachholbedarf des gewählten Fachs und zählt nicht doppelt zum normalen Fachfortschritt.':'Diese Zeit zählt zum normalen Lernfortschritt des Fachs.'}}
 function populateSubjectSelects(){const options=state.subjects.length?state.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join(''):'<option value="">Füge zuerst ein Fach hinzu</option>';for(const id of ['makeupSubject']){const el=document.getElementById(id);if(!el)continue;const old=el.value;el.innerHTML=options;if([...el.options].some(o=>o.value===old))el.value=old}updateStudySubjectSelect('manualStudyType','manualSubject');updateStudySubjectSelect('dailyStudyType','dailyStudySubject')}
@@ -1406,10 +1450,11 @@ function renderRounds(){const n=Number($('#roundCount')?.value||timer.totalRound
 function nav(page){$$('.page').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$$('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.nav===page));scrollTo({top:0,behavior:'smooth'});if(page==='dayplan')renderDailyPlan()}
 function openDialog(id){const d=$('#'+id);if(id==='semesterDialog'){const s=state.semester;$('#semesterName').value=s.name||'';$('#semesterStart').value=s.start||'';$('#semesterEnd').value=s.end||'';$('#hoursPerCredit').value=s.hoursPerCredit||17}if(id==='subjectDialog'&&!$('#subjectId').value){$('#subjectForm').reset();$('#subjectColor').value='#6d5dfc';$('#subjectId').value='';$('#subjectModalTitle').textContent='Fach hinzufügen'}if(id==='holidayDialog')prepareHolidayDialog();if(id==='manualSessionDialog'&&!$('#manualSessionId').value){$('#manualSessionForm').reset();$('#manualStudyType').value='normal';$('#manualDate').value=todayISO();$('#manualSessionTitle').textContent='Session manuell hinzufügen';populateSubjectSelects()}d.showModal()}
 
-$('#semesterForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return; e.preventDefault();const start=$('#semesterStart').value,end=$('#semesterEnd').value;if(end<start)return toast('Das Enddatum muss nach dem Startdatum liegen.');state.semester={name:$('#semesterName').value.trim(),start,end,hoursPerCredit:Number($('#hoursPerCredit').value)};state.semesterPlan=state.semesterPlan||{days:{}};state.semesterPlan.days=Object.fromEntries(Object.entries(state.semesterPlan.days||{}).filter(([d])=>d>=start&&d<=end));syncSemesterPlanMissingDaysFromDailyStudy(start,end);save();renderAll();$('#semesterDialog').close();toast('Semester wurde gespeichert · vorhandene Lernblöcke im neuen Zeitraum wurden berücksichtigt')});
-$('#subjectForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();const id=$('#subjectId').value;const data={id:id||uid(),name:$('#subjectName').value.trim(),credits:Number($('#subjectCredits').value),color:$('#subjectColor').value,start:$('#subjectStart').value,end:$('#subjectEnd').value};if(data.end&&data.start&&data.end<data.start)return toast('Das Enddatum des Fachs ist ungültig.');if(id)state.subjects=state.subjects.map(s=>s.id===id?data:s);else state.subjects.push(data);save();$('#subjectDialog').close();$('#subjectId').value='';toast(id?'Fach wurde bearbeitet':'Fach wurde hinzugefügt')});
+$('#semesterForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return; e.preventDefault();const start=$('#semesterStart').value,end=$('#semesterEnd').value;if(end<start)return toast('Das Enddatum muss nach dem Startdatum liegen.');state.semester={...state.semester,name:$('#semesterName').value.trim(),start,end,hoursPerCredit:Number($('#hoursPerCredit').value)};state.semesterPlan=state.semesterPlan||{days:{}};state.semesterPlan.days=Object.fromEntries(Object.entries(state.semesterPlan.days||{}).filter(([d])=>d>=start&&d<=end));syncSemesterPlanMissingDaysFromDailyStudy(start,end);save();renderAll();$('#semesterDialog').close();toast('Semester wurde gespeichert · vorhandene Lernblöcke im neuen Zeitraum wurden berücksichtigt')});
+$('#subjectForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();const id=$('#subjectId').value;const data={id:id||uid(),name:$('#subjectName').value.trim(),credits:Number($('#subjectCredits').value),color:$('#subjectColor').value,start:$('#subjectStart').value,end:$('#subjectEnd').value};if(data.end&&data.start&&data.end<data.start)return toast('Das Enddatum des Fachs ist ungültig.');if(id)state.subjects=state.subjects.map(s=>s.id===id?{...s,...data}:s);else {const a=C.findArchived(state,data.name,data.credits);if(a)C.restoreSubject(state,a.subject.id,data);else state.subjects.push(data)}save();$('#subjectDialog').close();$('#subjectId').value='';toast(id?'Fach wurde bearbeitet':'Fach wurde hinzugefügt')});
 function editSubject(id){const s=state.subjects.find(x=>x.id===id);if(!s)return;$('#subjectId').value=s.id;$('#subjectName').value=s.name;$('#subjectCredits').value=s.credits;$('#subjectColor').value=s.color;$('#subjectStart').value=s.start||'';$('#subjectEnd').value=s.end||'';$('#subjectModalTitle').textContent='Fach bearbeiten';$('#subjectDialog').showModal()}
-function deleteSubject(id){const s=state.subjects.find(x=>x.id===id);if(!s||!confirm(`Fach löschen ${s.name} und alle zugehörigen Sessions?`))return;state.subjects=state.subjects.filter(x=>x.id!==id);state.sessions=state.sessions.filter(x=>x.subjectId!==id);state.nachholen=state.nachholen||{entries:[]};state.nachholen.entries=(Array.isArray(state.nachholen.entries)?state.nachholen.entries:[]).filter(x=>x.subjectId!==id);save();toast('Fach wurde gelöscht')}
+function deleteSubject(id){const s=state.subjects.find(x=>x.id===id);if(!s||!confirm(`„${s.name}“ archivieren? Alle Lernzeiten bleiben erhalten.`))return;if(timer.running)return toast('Bitte beende zuerst den Timer.');C.archiveSubject(state,id);save();toast('Fach archiviert – Lernzeiten bleiben erhalten')}
+
 
 function prepareHolidayDialog(){const h=state.holiday;$('#holidayInputName').value=h?.name||'';$('#holidayStart').value=h?.start||'';$('#holidayEnd').value=h?.end||'';holidayDraft={days:{...(h?.days||{})}};calDate=parseDate(h?.start)||new Date();renderCalendar();renderSelectedHolidayDays()}
 function renderCalendar(){const y=calDate.getFullYear(),m=calDate.getMonth();$('#calTitle').textContent=new Intl.DateTimeFormat('de-DE',{month:'long',year:'numeric'}).format(calDate);const first=new Date(y,m,1),last=new Date(y,m+1,0);const offset=(first.getDay()+6)%7;let html=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<div class="cal-head">${x}</div>`).join('');for(let i=0;i<42;i++){const d=new Date(y,m,1-offset+i),iso=localISO(d),out=d.getMonth()!==m,sel=holidayDraft.days[iso]!=null;html+=`<button type="button" class="day ${out?'out':''} ${sel?'selected':''}" data-cal-date="${iso}"><div class="num">${d.getDate()}</div>${sel?`<div class="hours">${holidayDraft.days[iso]} Std.</div>`:''}</button>`}$('#calendar').innerHTML=html}
@@ -1626,11 +1671,11 @@ function plannerDefaults(){
 function plannerState(){
   const d=plannerDefaults();
   if(!state.weeklyPlanner){
-    state.weeklyPlanner=d;
+    state.weeklyPlanner={...d,semesterStart:state.semester.start||'',semesterEnd:state.semester.end||'',lectureFreeStart:'',lectureFreeEnd:'',rules:[],scheduleRevision:'2026-09-hka-final',smartPlanRevision:'manual'};
   }else{
     const w=state.weeklyPlanner;
     state.weeklyPlanner={...d,...w,
-      rules:Array.isArray(w.rules)?w.rules:d.rules,
+      rules:Array.isArray(w.rules)?w.rules:[],
       studyAdjustments:{...(w.studyAdjustments||{})},
       completions:{...(w.completions||{})},
       exceptions:{...(w.exceptions||{})},
@@ -1639,23 +1684,10 @@ function plannerState(){
   }
   const w=state.weeklyPlanner;
 
-  // Final timetable migration from the user's HKA screenshots.
-  if(w.scheduleRevision!=='2026-09-hka-final'){
-    const defs=plannerDefaults().rules;
-    const ids=new Set(defs.map(x=>x.id));
-    const custom=w.rules.filter(x=>!ids.has(x.id));
-    const oldById=Object.fromEntries(w.rules.map(x=>[x.id,x]));
-    w.rules=defs.map(x=>{
-      const old=oldById[x.id];
-      // Fixed university timetable is replaced by the final times.
-      // For personal/work rules preserve user-edited values where possible.
-      if(!old || ['uni','lab'].includes(x.type)) return {...x};
-      return {...x,...old,id:x.id,type:x.type,name:old.name||x.name};
-    }).concat(custom);
-    const lab=w.rules.find(x=>x.id==='lab-w');
-    if(lab){lab.repeat='biweekly';lab.anchor='2026-09-30';lab.start='14:00';lab.end='17:10';lab.enabled=true}
-    w.scheduleRevision='2026-09-hka-final';
-  }
+  // Keep the user's existing rules. No hard-coded timetable is regenerated on load.
+  w.scheduleRevision='2026-09-hka-final';
+  if(state.semester.start)w.semesterStart=state.semester.start;
+  if(state.semester.end)w.semesterEnd=state.semester.end;
 
   w.rules.forEach(r=>{
     if(r.type==='studyWindow' && (!r.name || /Studium/i.test(r.name))) r.name='Lernen';
@@ -2556,7 +2588,7 @@ document.getElementById('makeupForm').addEventListener('submit',e=>{if(e.submitt
 
 document.getElementById('smartDayMessages').addEventListener('click',e=>{
   const done=e.target.closest('[data-makeup-done]');if(done){const x=makeupEntries().find(v=>v.id===done.dataset.makeupDone);if(x){x.done=true;x.doneAt=new Date().toISOString();save();toast(`${x.title} als nachgeholt markiert`)}return}
-  const del=e.target.closest('[data-makeup-delete]');if(del){const x=makeupEntries().find(v=>v.id===del.dataset.makeupDelete);if(x&&confirm(`Nachhol-Eintrag „${x.title}“ löschen?`)){state.nachholen.entries=makeupEntries().filter(v=>v.id!==x.id);save()}return}
+  const del=e.target.closest('[data-makeup-delete]');if(del){const x=makeupEntries().find(v=>v.id===del.dataset.makeupDelete);if(x&&confirm(`Nachhol-Eintrag „${x.title}“ löschen?`)){state.nachholen.entries=state.nachholen.entries.filter(v=>v.id!==x.id);save()}return}
 });
 
 document.getElementById('smartWeekPrev').onclick=()=>smartChangeWeek(-1);
@@ -2736,7 +2768,7 @@ if(simpleSemesterSave)simpleSemesterSave.addEventListener('click',()=>{
 });
 
 plannerState();
-if(syncSemesterPlanFromWeeklyPattern(false)){persistLocal(true)}
+// v6: no automatic plan generation or cloud upload on application startup.
 
 /* ===== WesStudy v4.5: tägliche Lernkontrolle ===== */
 function plannedStudyMinsForDate(date){
@@ -2912,8 +2944,7 @@ addEventListener('input',e=>{if(e.target.matches('[data-holiday-hours]')){holida
 $('#calPrev').onclick=()=>{calDate=new Date(calDate.getFullYear(),calDate.getMonth()-1,1);renderCalendar()};$('#calNext').onclick=()=>{calDate=new Date(calDate.getFullYear(),calDate.getMonth()+1,1);renderCalendar()};
 $('#themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save()};$('#settingsBtn').onclick=()=>$('#settingsDialog').showModal();
 $('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`WesStudy-backup-${todayISO()}.json`;a.click();URL.revokeObjectURL(a.href)};
-$('#importInput').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!data.semester||!Array.isArray(data.subjects)||!Array.isArray(data.sessions))throw 0;state={...structuredClone(defaultState),...data};save();$('#settingsDialog').close();toast('Daten wurden importiert')}catch{toast('Ungültige Sicherungsdatei')}};
-$('#resetBtn').onclick=()=>{if(confirm('Alle Fächer, Sessions und Pläne werden dauerhaft gelöscht. Fortfahren?')){state=structuredClone(defaultState);save();$('#settingsDialog').close();toast('Alle Daten wurden gelöscht')}};
+$('#importInput').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const data=JSON.parse(await f.text());if(!C.valid(data))throw Error('invalid');if(!confirm('Dieses Backup als aktuellen Datenstand wiederherstellen? Der bisherige Stand wird vorher als lokale Sicherung erhalten.'))return;await restoreBackup(data,'Vor Backup-Import');$('#settingsDialog').close();toast('Daten wurden importiert')}catch(e){console.warn(e);toast('Backup konnte nicht importiert werden. Bestehende Daten unverändert.')}finally{e.target.value=''}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBanner').classList.add('show')});$('#installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#installBanner').classList.remove('show')};
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
@@ -2930,7 +2961,7 @@ const seededModules=[
 ].map((m,i)=>({id:'lp_seed_'+i,name:m[0],lp:m[1],originSemester:m[2],planSemester:m[3],status:m[4],examDate:'',useInStudy:false,subjectId:null}));
 if(!state.studyProgress)state.studyProgress={degreeTotal:210,currentSemester:'4',modules:seededModules};
 else{state.studyProgress.degreeTotal=state.studyProgress.degreeTotal||210;state.studyProgress.currentSemester=state.studyProgress.currentSemester||'4';state.studyProgress.modules=Array.isArray(state.studyProgress.modules)?state.studyProgress.modules:seededModules}
-state.lang='de'; persistLocal(false); state.timerSettings={...defaultState.timerSettings,...(state.timerSettings||{})};
+state.lang='de'; state.timerSettings={...defaultState.timerSettings,...(state.timerSettings||{})};
 
 
 
@@ -2958,7 +2989,7 @@ function renderStudyProgress(){
   $('#lpGroups').innerHTML=order.map(sem=>{const rows=mods.filter(m=>String(m.planSemester)===sem);if(!rows.length)return'';const semUnique=new Map();for(const m of rows){const k=key(m);if(!semUnique.has(k))semUnique.set(k,m)}const semRows=[...semUnique.values()],sum=semRows.reduce((a,m)=>a+Number(m.lp||0),0),done=semRows.filter(m=>passedKeys.has(key(m))).reduce((a,m)=>a+Number(m.lp||0),0);return `<div class="card lp-semester"><div class="lp-semester-head"><div><h3>${sem==='Sommer'?'Sommer':sem+'. Semester'}</h3><div class="muted">${done}/${sum} LP</div></div><span class="status ${sem===String(sp.currentSemester)?'good':''}">${sem===String(sp.currentSemester)?'Aktuell':sum+' LP'}</span></div><div class="lp-table">${rows.map(m=>`<div class="lp-row ${sem===String(sp.currentSemester)?'lp-current':''}"><div><strong>${esc(m.name)}</strong><div class="muted lp-origin">Aus Semester ${esc(m.originSemester||'—')}</div></div><b>${m.lp} LP</b><span class="lp-status ${m.status}">${statusLabel(m.status)}</span><button class="mini-btn" data-edit-lp="${m.id}">Bearbeiten</button></div>`).join('')}</div></div>`}).join('')
 }
 function openLp(id){const m=id?state.studyProgress.modules.find(x=>x.id===id):null;$('#lpId').value=m?.id||'';$('#lpName').value=m?.name||'';$('#lpCredits').value=m?.lp||'';$('#lpOriginSemester').value=m?.originSemester||'';$('#lpPlanSemester').value=m?.planSemester||state.studyProgress.currentSemester;$('#lpStatus').value=m?.status||'open';$('#lpExamDate').value=m?.examDate||'';$('#lpUseInStudy').checked=!!m?.useInStudy;$('#lpDelete').classList.toggle('hidden',!m);$('#lpDialogTitle').textContent=m?'Modul bearbeiten':'Modul hinzufügen';$('#lpDialog').showModal()}
-$('#addLpModule').onclick=()=>openLp();$('#lpForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();const id=$('#lpId').value||uid(),old=state.studyProgress.modules.find(x=>x.id===id),m={id,name:$('#lpName').value.trim(),lp:Number($('#lpCredits').value),originSemester:$('#lpOriginSemester').value.trim(),planSemester:$('#lpPlanSemester').value,status:$('#lpStatus').value,examDate:$('#lpExamDate').value,useInStudy:$('#lpUseInStudy').checked,subjectId:old?.subjectId||null};if(m.useInStudy&&!m.subjectId){const existing=state.subjects.find(s=>s.name.trim().toLowerCase()===m.name.toLowerCase());if(existing)m.subjectId=existing.id;else{m.subjectId=uid();state.subjects.push({id:m.subjectId,name:m.name,credits:m.lp,color:'#6d5dfc',start:state.semester.start||'',end:state.semester.end||''})}}if(old)state.studyProgress.modules=state.studyProgress.modules.map(x=>x.id===id?m:x);else state.studyProgress.modules.push(m);save();$('#lpDialog').close()});
+$('#addLpModule').onclick=()=>openLp();$('#lpForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();const id=$('#lpId').value||uid(),old=state.studyProgress.modules.find(x=>x.id===id),m={id,name:$('#lpName').value.trim(),lp:Number($('#lpCredits').value),originSemester:$('#lpOriginSemester').value.trim(),planSemester:$('#lpPlanSemester').value,status:$('#lpStatus').value,examDate:$('#lpExamDate').value,useInStudy:$('#lpUseInStudy').checked,subjectId:state.subjects.some(s=>s.id===old?.subjectId)?old.subjectId:null};if(m.useInStudy&&!m.subjectId){const existing=state.subjects.find(s=>s.name.trim().toLowerCase()===m.name.toLowerCase());if(existing)m.subjectId=existing.id;else{const a=C.findArchived(state,m.name,m.lp);if(a){m.subjectId=C.restoreSubject(state,a.subject.id,{lpModuleId:m.id}).id}else{m.subjectId=uid();state.subjects.push({id:m.subjectId,lpModuleId:m.id,name:m.name,credits:m.lp,color:'#6d5dfc',start:state.semester.start||'',end:state.semester.end||''})}}}if(old)state.studyProgress.modules=state.studyProgress.modules.map(x=>x.id===id?m:x);else state.studyProgress.modules.push(m);save();$('#lpDialog').close()});
 $('#lpDelete').onclick=()=>{const id=$('#lpId').value;if(!id)return;if(confirm('Dieses Modul aus der LP-Planung löschen?')){state.studyProgress.modules=state.studyProgress.modules.filter(x=>x.id!==id);save();$('#lpDialog').close()}};
 $('#currentPlanSemester').onchange=e=>{state.studyProgress.currentSemester=e.target.value;save()};
 addEventListener('click',e=>{const x=e.target.closest('[data-edit-lp]');if(x)openLp(x.dataset.editLp)});
@@ -2982,6 +3013,7 @@ const originalRenderAll=renderAll;renderAll=function(){originalRenderAll();rende
     document.body.classList.add('ws-dialog-open');
   }
   function unlockPage(){
+    if(document.querySelector('dialog[open]'))return;
     if(!document.body.classList.contains('ws-dialog-open'))return;
     document.body.classList.remove('ws-dialog-open');
     document.body.style.top='';
@@ -3030,7 +3062,7 @@ const originalRenderAll=renderAll;renderAll=function(){originalRenderAll();rende
   $('#lpPickerClose').onclick=$('#lpPickerCancel').onclick=()=>$('#lpSubjectPickerDialog').close();
   $('#lpPickerAdd').onclick=()=>{
     const ids=[...$('#lpPickerList').querySelectorAll('input:checked')].map(x=>x.value);if(!ids.length)return;
-    for(const id of ids){const m=state.studyProgress.modules.find(x=>x.id===id);if(!m)continue;const sid=uid();state.subjects.push({id:sid,name:m.name,credits:Number(m.lp||0),color:'#6d5dfc',start:state.semester.start||'',end:state.semester.end||''});m.subjectId=sid;m.useInStudy=true}
+    for(const id of ids){const m=state.studyProgress.modules.find(x=>x.id===id);if(!m)continue;const a=C.findArchived(state,m.name,m.lp);const sid=a?C.restoreSubject(state,a.subject.id,{lpModuleId:m.id}).id:uid();if(!a)state.subjects.push({id:sid,lpModuleId:m.id,name:m.name,credits:Number(m.lp||0),color:'#6d5dfc',start:state.semester.start||'',end:state.semester.end||''});m.subjectId=sid;m.useInStudy=true}
     save();$('#lpSubjectPickerDialog').close();toast(L().added);
   };
   // Intercept only "new subject" buttons; editing continues to use the original form.
@@ -3164,18 +3196,65 @@ const studyTargetInput=document.getElementById('studyTargetPercentInput');
 if(studyTargetInput)studyTargetInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyStudyTarget(studyTargetInput.value)}});
 document.querySelectorAll('[data-study-target-preset]').forEach(btn=>btn.addEventListener('click',()=>applyStudyTarget(btn.dataset.studyTargetPreset)));
 
+/* ===== WesStudy 6: Semesterarchiv, Lernstatistik und Sicherungen ===== */
+function semesterLabel(data){const x=data.semester||{};return x.name||((x.start&&x.end)?fmtDate(x.start)+' – '+fmtDate(x.end):'Mein Lernsemester')}
+function semesterPeriod(data){const x=data.semester||{};return x.start&&x.end?fmtDate(x.start)+' – '+fmtDate(x.end):'Zeitraum noch nicht festgelegt'}
+function allSemesters(){return [{id:state.activeSemesterId,data:state},...state.semesterArchive.filter(x=>x.id!==state.activeSemesterId&&x.data)].sort((a,b)=>String(b.data.semester?.start||'').localeCompare(String(a.data.semester?.start||'')))}
+function statHTML(data){const st=C.stats(data,todayISO());return `<div class="ws6-stat-grid"><div><strong>${st.avg===null?'—':minsText(st.avg)}</strong><small>Ø pro Kalendertag</small></div><div><strong>${st.avgStudy===null?'—':minsText(st.avgStudy)}</strong><small>Ø pro Lerntag</small></div><div><strong>${minsText(st.total)}</strong><small>Gesamt gelernt</small></div></div><div class="muted">${st.days?`${st.studyDays} Lerntage / ${st.days} Kalendertage · ${minsText(st.inRange)} im Semesterzeitraum · Ø ${minsText(st.weekly)}/Woche`:'Noch keine Kalendertage im angegebenen Zeitraum.'} · Gesamt inkl. Lernzeit außerhalb des Semesterzeitraums.</div>`}
+function renderSemesterManager(){
+  const all=allSemesters(),sel=$('#activeLearningSemester');
+  sel.innerHTML=all.map(x=>`<option value="${esc(x.id)}">${esc(semesterLabel(x.data))}</option>`).join('');sel.value=state.activeSemesterId;
+  $('#learningSemesterList').innerHTML=all.map(x=>`<div class="ws6-sem-card"><div class="section-head"><div><strong>${esc(semesterLabel(x.data))}</strong><div class="muted">${esc(semesterPeriod(x.data))}</div></div>${x.id===state.activeSemesterId?'<span class="status good">Ausgewählt</span>':`<button class="mini-btn" type="button" data-ws6-semester="${esc(x.id)}">Öffnen</button>`}</div>${statHTML(x.data)}<div class="metrics"><span class="pill">${x.data.subjects?.length||0} Fächer</span><span class="pill">${x.data.archivedSubjects?.length||0} archiviert</span></div></div>`).join('');
+  $('#semesterStatsCurrent').innerHTML=statHTML(state);
+}
+function renderArchivedSubjects(){
+  const a=state.archivedSubjects;
+  $('#archivedSubjectsCard').classList.toggle('hidden',!a.length);
+  $('#archivedSubjectsList').innerHTML=a.map(x=>{const s=x.subject,done=studiedForSubject(s.id),req=Number(x.requiredMinutes??subjectRequired(s)),pct=req?clamp(done/req*100,0,100):0,mk=state.sessions.filter(y=>y.subjectId===s.id&&isMakeupSession(y)).reduce((n,y)=>n+Number(y.minutes||0),0),need=(x.makeupEntries||[]).reduce((n,y)=>n+Number(y.minutes||0),0);return `<div class="subject"><div class="subject-head"><div class="subject-title"><span class="dot" style="background:${esc(s.color||'#6d5dfc')}"></span><div><strong>${esc(s.name)}</strong><div class="muted">${Number(s.credits)||0} CP · ${hoursText(done)} gelernt</div></div></div><button type="button" class="mini-btn" data-ws6-restore-subject="${esc(s.id)}">Aktivieren</button></div><div class="progress good" style="margin-top:12px"><i style="width:${pct}%"></i></div><div class="metrics"><span class="pill">${Math.round(pct)}%</span><span class="pill">${hoursText(done)} / ${hoursText(req)}</span>${need||mk?`<span class="pill">Nachholen ${hoursText(mk)} / ${hoursText(need)}</span>`:''}</div></div>`}).join('');
+}
+function resetSemesterView(){
+  const t=todayISO(),sem=state.semester||{};dayPlanDate=sem.start&&t<sem.start?sem.start:sem.end&&t>sem.end?sem.end:t;
+  // Stop stale edit forms from changing another semester after a switch.
+  document.querySelectorAll('dialog[open]').forEach(d=>{if(!['settingsDialog','recoveryDialog','learningSemestersDialog','newLearningSemesterDialog'].includes(d.id))d.close()});
+}
+function switchLearningSemester(id){if(id===state.activeSemesterId)return;if(timer.running){$('#activeLearningSemester').value=state.activeSemesterId;return toast('Bitte beende zuerst den Timer.')}replaceCurrent(C.selectSemester(state,id,defaultState));$('#learningSemestersDialog').close();toast('Lernsemester gewechselt')}
+$('#activeLearningSemester').onchange=e=>switchLearningSemester(e.target.value);
+$('#manageLearningSemesters').onclick=$('#openSemesterComparison').onclick=()=>{$('#learningSemestersDialog').showModal()};
+$('#newLearningSemesterBtn').onclick=()=>{$('#learningSemestersDialog').close();const d=new Date();const prev=state.semester.end;if(prev){const n=parseDate(prev);n.setDate(n.getDate()+1);d.setTime(n.getTime())}const start=localISO(d);d.setMonth(d.getMonth()+5);$('#newSemesterName').value='';$('#newSemesterStart').value=start;$('#newSemesterEnd').value=localISO(d);$('#newSemesterHours').value=state.semester.hoursPerCredit||17;$('#newSemesterTarget').value=studyTargetPercent();setTimeout(()=>$('#newLearningSemesterDialog').showModal(),30)};
+$('#newLearningSemesterForm').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();if(timer.running)return toast('Bitte beende zuerst den Timer.');const info={name:$('#newSemesterName').value.trim(),start:$('#newSemesterStart').value,end:$('#newSemesterEnd').value,hoursPerCredit:Number($('#newSemesterHours').value),studyTargetPercent:Number($('#newSemesterTarget').value)};if(!info.name||info.end<info.start)return toast('Bitte einen gültigen Semesterzeitraum angeben.');replaceCurrent(C.newSemester(state,info,defaultState));$('#newLearningSemesterDialog').close();toast('Neues Semester erstellt – bisherige Daten archiviert')});
+document.addEventListener('click',e=>{const close=e.target.closest('[data-ws6-close]');if(close)close.closest('dialog').close();const sw=e.target.closest('[data-ws6-semester]');if(sw)switchLearningSemester(sw.dataset.ws6Semester);const rs=e.target.closest('[data-ws6-restore-subject]');if(rs){C.restoreSubject(state,rs.dataset.ws6RestoreSubject);save();toast('Fach mit Lernfortschritt aktiviert')}});
+$('#undoChangeBtn').onclick=$('#settingsUndoBtn').onclick=()=>undoOrRedo();
+$('#redoChangeBtn').onclick=$('#settingsRedoBtn').onclick=()=>undoOrRedo(true);
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]')){e.preventDefault();undoOrRedo(e.shiftKey)}});
+function downloadBackup(data,filename){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(C.clean(data),null,2)],{type:'application/json'}));a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+$('#exportBtn').onclick=()=>downloadBackup(state,`WesStudy-backup-${todayISO()}.json`);
+async function restoreBackup(data,reason='Vor Wiederherstellung'){
+  if(timer.running)throw Error('Timer läuft');if(!C.valid(data))throw Error('invalid backup');
+  await C.recovery(state,reason,historyScope());replaceCurrent(data);safetyBanner('');return true;
+}
+let recoveryRows=[];
+function openRecoveryView(title,desc,rows){recoveryRows=rows;$('#settingsDialog').close();$('#recoveryTitle').textContent=title;$('#recoveryDescription').textContent=desc;$('#recoveryList').innerHTML=rows.length?rows.map((r,i)=>`<div class="ws6-sem-card ws6-recovery-row"><div><strong>${esc(r.label||r.reason||'Sicherung')}</strong><div class="muted">${new Date(r.at).toLocaleString('de-DE')}${r.state?' · '+esc(semesterLabel(r.state)):''}</div></div><div class="timer-controls"><button type="button" class="mini-btn" data-recovery-download="${i}">JSON</button><button type="button" class="mini-btn" data-recovery-restore="${i}">Wiederherstellen</button></div></div>`).join(''):'<div class="empty">Keine Sicherungen vorhanden.</div>';if(!$('#recoveryDialog').open)$('#recoveryDialog').showModal()}
+async function openLocalRecovery(){const rows=(await C.records()).filter(x=>x.kind==='recovery'&&(x.owner===historyScope()||x.owner==='local')).sort((a,b)=>b.at-a.at);openRecoveryView('Lokale Sicherungen','Nicht synchronisierte oder ältere Gerätestände. Wiederherstellen ersetzt den aktuellen Stand; zuvor wird er gesichert.',rows)}
+$('#localRecoveryBtn').onclick=openLocalRecovery;
+$('#recoveryList').addEventListener('click',async e=>{const b=e.target.closest('[data-recovery-download],[data-recovery-restore]');if(!b)return;const restore=b.hasAttribute('data-recovery-restore'),r=recoveryRows[Number(b.dataset.recoveryRestore??b.dataset.recoveryDownload)];if(!r)return;if(restore&&!confirm('Diese Version vollständig wiederherstellen? Der aktuelle Stand wird vorher gesichert. Neuere Änderungen können dadurch aus dem aktiven Stand entfernt werden.'))return;b.disabled=true;try{const data=r.state||await r.load();if(restore){await restoreBackup(data);$('#recoveryDialog').close();toast('Version wiederhergestellt')}else downloadBackup(data,`WesStudy-Sicherung-${new Date(r.at).toISOString().slice(0,10)}.json`)}catch(e){console.error(e);toast('Sicherung konnte nicht geladen oder gespeichert werden.')}finally{b.disabled=false}});
+const renderAllBeforeV6=renderAll;renderAll=function(){renderAllBeforeV6();renderSemesterManager();renderArchivedSubjects();updateUndoButtons()};
 window.WesStudyCloudBridge={
-  getState:()=>structuredClone(state),
-  hasMeaningfulLocalData:()=>Boolean(state.subjects?.length||state.sessions?.length||state.holiday||state.dailyPlan?.items?.length||state.nachholen?.entries?.length||state.studyProgress?.modules?.length||state.semester?.start||state.semesterPlan?.days&&Object.keys(state.semesterPlan.days).length||state.weeklyPlanner?.rules?.length),
-  applyCloudState:(incoming)=>{state={...structuredClone(defaultState),...(incoming||{}),semester:{...defaultState.semester,...((incoming||{}).semester||{})},dailyPlan:{...defaultState.dailyPlan,...((incoming||{}).dailyPlan||{}),items:Array.isArray((incoming||{}).dailyPlan?.items)?(incoming||{}).dailyPlan.items:[],templates:Array.isArray((incoming||{}).dailyPlan?.templates)?(incoming||{}).dailyPlan.templates:[]},nachholen:{...defaultState.nachholen,...((incoming||{}).nachholen||{}),entries:Array.isArray((incoming||{}).nachholen?.entries)?(incoming||{}).nachholen.entries:[]},timerSettings:{...defaultState.timerSettings,...((incoming||{}).timerSettings||{})},meta:{...defaultState.meta,...((incoming||{}).meta||{})}};localStorage.setItem(KEY,JSON.stringify(state));renderAll();},
-  forceLocalSave:()=>{persistLocal(false);renderAll();},
+  getState:()=>C.clean(state),getSyncMeta:syncMetadata,
+  hasMeaningfulLocalData:()=>C.meaningful(state),
+  isEditing:()=>timer.running||!!document.querySelector('dialog[open]:not(#settingsDialog):not(#recoveryDialog)'),
+  setSyncMeta:(meta)=>{const owner=historyScope();state.meta={...(state.meta||{}),sync:C.copy(meta)};localWrite();if(owner!==historyScope()){historyOwner=historyScope();storeHistory()}},
+  applyCloudState:(incoming,meta)=>{const oldSig=C.signature(state),oldOwner=historyScope(),oldSemester=state.activeSemesterId,newState=normalizeState(incoming);newState.meta={...newState.meta,sync:C.copy(meta)};state=newState;if(oldSemester!==state.activeSemesterId||oldOwner!==historyScope())resetSemesterView();renderAll();committed=C.clean(state);localWrite();if(oldSig!==C.signature(state)||oldOwner!==historyScope()){initHistory()}return true},
+  makeEmptyState:()=>normalizeState({},defaultState),
+  recover:async(data,reason,owner)=>C.recovery(data,reason,owner||historyScope()),
+  showRecoveryBanner:msg=>safetyBanner(msg,true),
+  openCloudHistory:(rows)=>openRecoveryView('Cloud-Verlauf','Gespeicherte Versionen dieses Google-Kontos. Wiederherstellen erstellt eine neue Cloud-Version.',rows),
   toast
 };
-generateAutoSemesterAttendance(false);
-renderAll();
+resetSemesterView();renderAll();committed=C.clean(state);initHistory();
+
 })();
 </script>
-<script type="module" src="cloud-sync.js">
+<script type="module" src="cloud-sync.js?v=6.0.0">
 function ensureMobileGoalProgressLine(){
   const nodes=[...document.querySelectorAll('section,.card,div')];
   const card=nodes.find(el=>/Fortschritt zum Lernziel/.test(el.textContent||''));

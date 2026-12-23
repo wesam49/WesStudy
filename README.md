@@ -123,3 +123,67 @@ WesStudy v5.4.4
 ## v5.8.3 — Übertroffene Tage
 - Adds surplus days and net study balance below Open Days. Includes past unplanned days with study time; excludes today until it ends. Existing deficits remain unchanged.
 - Updates service worker cache version.
+
+## v6.0.0 – Lernsemester, Archiv und sichere Cloud-Synchronisierung
+
+**Vor der Veröffentlichung:** In der bisherigen App auf dem Gerät mit den neuesten
+Daten anmelden und ein JSON-Backup exportieren. Danach die Dateien aus diesem
+ZIP in das bestehende GitHub-Repository übernehmen (in dessen Stammordner).
+Auf allen Geräten die App komplett schließen und neu öffnen / neu laden.
+Die Firebase-Konfiguration und vorhandenen Sicherheitsregeln bleiben unverändert.
+
+### Lernsemester
+- Das neue Auswahlfeld „Lernsemester“ / „Verwalten“ gilt für Fächer,
+  Sitzungen, Nachholen, Ferienplan und Tages-/Wochenplan.
+- „Neues Semester“ speichert das vorherige Semester vollständig im Archiv.
+  Im neuen Semester beginnen Lernfächer und Kalender bewusst leer.
+- Die alte Funktion „Semesterzeitraum speichern“ ändert nur den Zeitraum
+  des ausgewählten Semesters; zum Wechsel immer ein neues Lernsemester erstellen.
+- Die LP-/Studienfortschrittsplanung ist weiterhin global.
+- In „Fächer“ archiviert „Archivieren“ das Fach anstelle einer permanenten
+  Löschung. Lernzeit bleibt im Verlauf und in der Statistik. Archivierte
+  Fächer werden nicht dem aktiven Fachziel angerechnet. „Aktivieren“
+  stellt Fach, bisherige Sitzungen und Nachholbedarf wieder bereit.
+- „Verlauf“ / „Semesterstatistik“: Durchschnitt pro Kalendertag
+  (einschließlich lernfreier Tage bis heute oder zum Semesterende),
+  Durchschnitt pro tatsächlichem Lerntag und Gesamtzeit.
+  Die beiden Durchschnittswerte beziehen sich auf den Semesterzeitraum;
+  außerhalb dieses Zeitraums erfasste Sitzungen bleiben in der Gesamtzeit enthalten.
+
+### Cloud
+- Beim ersten Öffnen mit Google-Anmeldung werden die vorhandenen Cloud-Daten
+  aus `users/{uid}/data/wesstudy` gelesen und in den neuen Versionsbereich
+  `users/{uid}/data/wesstudy-v6` übernommen. Der alte Cloud-Datensatz bleibt
+  unverändert. **Alte App-Versionen schreiben anschließend nur in den alten
+  Bereich; deshalb auf allen Geräten aktualisieren.**
+- Die Cloud ist die maßgebliche Datenquelle. Kein Dialog „neuere lokale
+  Daten hochladen?“ beim Start und keine automatische Stunden-/Termin-
+  Neugenerierung beim Öffnen.
+- Nur tatsächlich gespeicherte Änderungen werden übertragen. Schreibvorgänge
+  prüfen in einer Firestore-Transaktion die bekannte Serverrevision.
+- Offline-Änderungen werden bei unveränderter Cloud-Revision synchronisiert.
+  Bei einer neueren Cloud-Revision bleibt der abweichende Gerätestand in
+  „Lokale Sicherungen“ erhalten, bevor die Cloud-Version angezeigt wird.
+  Konflikte werden **nicht** automatisch zusammengeführt. Lokale Sicherungen
+  lassen sich als JSON exportieren oder ausdrücklich wiederherstellen.
+- Unter „Cloud-Verlauf“ sind bis zu 30 vorherige Versionen plus tägliche
+  Sicherungen (bis zu 31 Tage mit gespeicherten Änderungen) verfügbar.
+  Eine Wiederherstellung wird als neue Revision gespeichert.
+- Die beiden Pfeile in der oberen Leiste und in den Einstellungen erlauben
+  bis zu 25 rückgängig gemachte / wiederholte lokale Bearbeitungsschritte.
+  Änderungen anderer Geräte setzen den gerätebezogenen Undo-Verlauf zurück;
+  ältere Cloud-Versionen bleiben über den Cloud-Verlauf erreichbar.
+- JSON-Export umfasst alle Lernsemester. Import sichert den aktuellen Stand
+  und erfordert ausdrückliche Bestätigung.
+- Die Cloud speichert komprimierte, auf mehrere Firestore-Dokumente verteilte
+  Snapshots. Die bestehenden benutzerspezifischen Firestore-Regeln müssen
+  wie bisher den Zugriff auf Unterdokumente des eigenen Kontos erlauben.
+- Browser-Speicher und Firebase haben Größen-/Kontingentgrenzen.
+  Bei Speicherfehlern wird ein Hinweis zum sofortigen JSON-Export angezeigt.
+  Nur Daten, die vor dem Update noch vorhanden sind, können übernommen werden.
+
+### Prüfung
+JavaScript-Syntax, Semester-/Facharchiv, Lernstatistik, Undo/Redo nach
+simuliertem Neustart sowie Cloud-Migration und Konfliktfälle mit lokalen
+Testdaten und simuliertem Firestore geprüft. Kein Schreibzugriff auf das
+produktive Firebase-Konto und keine Veröffentlichung durchgeführt.
